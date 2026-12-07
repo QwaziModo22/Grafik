@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mój Grafik HRM — Xprimer PWA</title>
+  <meta name="theme-color" id="meta-theme-color" content="#1d4ed8" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" id="pwa-manifest-link" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: rgba(29, 78, 216, 0.14);
+      --accent: #0ea5e9;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    body.dark {
+      --bg: #0b1220;
+      --surface: #111b2e;
+      --surface-2: #17233b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #243452;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    body[data-theme="emerald"] {
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: rgba(5, 150, 105, 0.15);
+      --accent: #10b981;
+    }
+
+    body[data-theme="amber"] {
+      --primary: #d97706;
+      --primary-hover: #b45309;
+      --primary-soft: rgba(217, 119, 6, 0.15);
+      --accent: #f59e0b;
+    }
+
+    body[data-theme="violet"] {
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --primary-soft: rgba(124, 58, 237, 0.15);
+      --accent: #a855f7;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 11px; opacity: 0.9; }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .container { padding: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .month-label { font-weight: 800; font-size: 16px; text-transform: capitalize; }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn.small { padding: 6px 9px; font-size: 12px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .kpi .k-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kpi .k-val { font-size: 19px; font-weight: 800; margin-top: 3px; }
+    .kpi .k-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .template-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-weekdays div {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .day-cell {
+      min-height: 62px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .day-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .day-cell.holiday { border-color: var(--danger); }
+    .day-num { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .day-cell.holiday .day-num { color: var(--danger); }
+
+    .shift-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 6px;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .s-Z1 { background: #dbeafe; color: #1e40af; }
+    .s-Z2 { background: #fef3c7; color: #92400e; }
+    .s-Z3 { background: #ede9fe; color: #5b21b6; }
+    .s-U { background: #dcfce7; color: #166534; }
+    .s-L4 { background: #fee2e2; color: #991b1b; }
+    .s-W { background: rgba(148, 163, 184, 0.22); color: var(--muted); }
+    .s-SH { background: #fce7f3; color: #9d174d; }
+
+    .ot-dot {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--warning);
+    }
+
+    .section-title { font-size: 14px; font-weight: 800; margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .stat-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px; }
+    .stat-box strong { display: block; font-size: 15px; }
+    .stat-box span { font-size: 11px; color: var(--muted); }
+
+    .input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      margin-top: 4px;
+      margin-bottom: 8px;
+    }
+
+    .chat-box {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .msg {
+      padding: 9px 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+
+    .msg.user { background: var(--primary); color: #fff; align-self: flex-end; max-width: 85%; }
+    .msg.bot { background: var(--surface-2); border: 1px solid var(--border); align-self: flex-start; max-width: 92%; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px;
+      z-index: 25;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+
+    .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+    .nav-btn span.ico { font-size: 16px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 40;
+    }
+
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .theme-pills { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .alert-box {
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 8px;
+      background: rgba(217, 119, 6, 0.14);
+      border: 1px solid rgba(217, 119, 6, 0.4);
+    }
+
+    .code-preview {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 11px;
+      max-height: 120px;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body data-theme="blue">
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="brand-title">Mój Grafik HRM</div>
+        <div class="brand-sub" id="pwa-status-sub">Xprimer Mobile PWA • Grudzień 2026</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="icon-btn" id="btn-dark" title="Tryb jasny/ciemny">🌓</button>
+        <button class="icon-btn" id="btn-settings" title="Ustawienia i PWABuilder">⚙️</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ZAKŁADKA 1: GRAFIK -->
+      <section id="tab-schedule" class="tab-view">
+        <div class="card">
+          <div class="month-bar">
+            <button class="btn secondary small" id="prev-month">◀</button>
+            <div class="month-label" id="month-label">grudzień 2026</div>
+            <button class="btn secondary small" id="next-month">▶</button>
+          </div>
+          <div class="template-row">
+            <button class="btn small" id="tpl-z1">Typowy tydzień Z1</button>
+            <button class="btn secondary small" id="tpl-mix">Zmiany mieszane</button>
+            <button class="btn secondary small" id="tpl-clear">Wyczyść tydzień</button>
+            <button class="btn secondary small" id="btn-export">📋 Kopiuj grafik</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="card">
+          <div class="cal-weekdays">
+            <div>Pn</div><div>Wt</div><div>Śr</div><div>Cz</div><div>Pt</div><div>Sb</div><div>Nd</div>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+      </section>
+
+      <!-- ZAKŁADKA 2: BILANS -->
+      <section id="tab-summary" class="tab-view" style="display:none;">
+        <div class="card">
+          <h3 class="section-title">Bilans miesiąca i nieobecności</h3>
+          <div class="stat-list" id="balance-stats"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Notatki do miesiąca</h3>
+          <textarea id="month-note-input" rows="2" placeholder="Np. odbiór nadgodzin, delegacja, uwaga do kadrowej..."></textarea>
+          <button class="btn small" id="btn-add-note">Dodaj notatkę</button>
+          <div id="month-notes-list" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+      <!-- ZAKŁADKA 3: SKANER -->
+      <section id="tab-scanner" class="tab-view" style="display:none;">
+        <div class="card">
+          <h3 class="section-title">Skaner grafiku i dokumentów (OCR / AI)</h3>
+          <p class="muted">Wgraj zdjęcie lub tekst grafiku/paska albo użyj gotowego przykładu, aby zaimportować zmiany do kalendarza.</p>
+          <input type="file" id="scan-file" accept="image/*,.txt,.csv" class="input" />
+          <div class="template-row" style="margin-bottom:8px;">
+            <button class="btn secondary small" id="sample-roster">Przykład grafiku (1–5)</button>
+            <button class="btn secondary small" id="sample-payslip">Przykład paska płacowego</button>
+          </div>
+          <textarea id="scan-text" rows="4" placeholder="Np. 01: Z1 06:00-14:00 | 02: Z2 14:00-22:00 | 03: Z3 22:00-06:00 | 04: W | 05: U"></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn small" id="btn-scan-run">Rozpoznaj zmiany</button>
+            <button class="btn secondary small" id="btn-scan-import" disabled>Importuj do grafiku</button>
+          </div>
+          <div id="scan-preview" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+      <!-- ZAKŁADKA 4: KSIĘGOWY -->
+      <section id="tab-accountant" class="tab-view" style="display:none;">
+        <div class="card">
+          <h3 class="section-title">AI Księgowy — Pasek Płacowy (2026)</h3>
+          <div class="stat-list" id="payroll-box"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Audytor paska vs grafik</h3>
+          <p class="muted">Wpisz kwoty z paska od pracodawcy, aby porównać je z wyliczeniem z grafiku.</p>
+          <label class="muted">Wykazany dodatek nocny (zł)</label>
+          <input type="number" step="0.01" id="audit-night" class="input" placeholder="0.00" />
+          <label class="muted">Wykazane nadgodziny (zł)</label>
+          <input type="number" step="0.01" id="audit-ot" class="input" placeholder="0.00" />
+          <button class="btn small" id="btn-audit">Sprawdź zgodność z grafikiem</button>
+          <div id="audit-result" style="margin-top:8px;"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Czat z AI Księgowym</h3>
+          <div class="chat-box" id="acc-chat"></div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="acc-input" class="input" style="margin:0;" placeholder="Zapytaj o ZUS, PIT-2, PPK, nocne..." />
+            <button class="btn small" id="acc-send">Wyślij</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ZAKŁADKA 5: DORADCA -->
+      <section id="tab-advisor" class="tab-view" style="display:none;">
+        <div class="card">
+          <h3 class="section-title">Audyt Kodeksu Pracy i BHP</h3>
+          <div id="kp-audit-box"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Kalkulator dodatku nocnego (2026)</h3>
+          <label class="muted">Liczba godzin nocnych (22:00–06:00)</label>
+          <input type="number" step="0.5" id="night-calc-hours" class="input" value="16" />
+          <div id="night-calc-out" class="muted"></div>
+        </div>
+        <div class="card">
+          <h3 class="section-title">Doradca KP i BHP</h3>
+          <div class="chat-box" id="adv-chat"></div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="adv-input" class="input" style="margin:0;" placeholder="Zapytaj o 11h odpoczynku, L4, BHP..." />
+            <button class="btn small" id="adv-send">Wyślij</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="schedule"><span class="ico">📅</span>Grafik</button>
+      <button class="nav-btn" data-tab="summary"><span class="ico">📊</span>Bilans</button>
+      <button class="nav-btn" data-tab="scanner"><span class="ico">📷</span>Skaner</button>
+      <button class="nav-btn" data-tab="accountant"><span class="ico">🧾</span>Księgowy</button>
+      <button class="nav-btn" data-tab="advisor"><span class="ico">⚖️</span>Doradca</button>
+    </nav>
+  </div>
+
+  <!-- MODAL EDYCJI DNIA -->
+  <div class="modal-backdrop" id="day-modal">
+    <div class="modal">
+      <h3 class="section-title" id="modal-day-title">Edycja dnia</h3>
+      <div id="rest-warning" class="alert-box" style="display:none;"></div>
+      <label class="muted">Kod zmiany / statusu</label>
+      <select id="day-code">
+        <option value="Z1">Z1 — Rano (06:00–14:00, 8h)</option>
+        <option value="Z2">Z2 — Popołudnie (14:00–22:00, 8h)</option>
+        <option value="Z3">Z3 — Noc (22:00–06:00, 8h)</option>
+        <option value="U">U — Urlop wypoczynkowy (8h)</option>
+        <option value="L4">L4 — Zwolnienie lekarskie</option>
+        <option value="W">W — Dzień wolny</option>
+        <option value="SH">SH — Święto</option>
+      </select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label class="muted">Godzina start</label>
+          <input type="time" id="day-start" class="input" value="06:00" />
+        </div>
+        <div>
+          <label class="muted">Godzina koniec</label>
+          <input type="time" id="day-end" class="input" value="14:00" />
+        </div>
+      </div>
+      <label class="muted">Nadgodziny (⚡ godziny)</label>
+      <input type="number" step="0.5" min="0" max="16" id="day-ot" class="input" value="0" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+        <button class="btn secondary small" id="modal-cancel">Anuluj</button>
+        <button class="btn small" id="modal-save">Zapisz dzień</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL USTAWIEŃ I PWABUILDER -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal">
+      <h3 class="section-title">Ustawienia, motywy i PWABuilder</h3>
+
+      <label class="muted">Motyw kolorystyczny</label>
+      <div class="theme-pills" id="theme-pills">
+        <button class="pill active" data-theme="blue">Niebieski</button>
+        <button class="pill" data-theme="emerald">Szmaragdowy</button>
+        <button class="pill" data-theme="amber">Bursztynowy</button>
+        <button class="pill" data-theme="violet">Fioletowy</button>
+      </div>
+
+      <label class="muted">Stawka godzinowa brutto (zł)</label>
+      <input type="number" step="0.5" id="cfg-rate" class="input" value="36.00" />
+
+      <label class="muted">Norma godzin w miesiącu</label>
+      <input type="number" step="1" id="cfg-norm" class="input" value="168" />
+
+      <label class="muted">Pula urlopowa na rok (dni)</label>
+      <input type="number" step="1" id="cfg-pto" class="input" value="26" />
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;">
+        <label><input type="checkbox" id="cfg-pit2" checked /> PIT-2 (300 zł)</label>
+        <label><input type="checkbox" id="cfg-ppk" checked /> PPK (2%)</label>
+        <label><input type="checkbox" id="cfg-u26" /> Ulga &lt;26 lat</label>
+      </div>
+
+      <label class="muted">Klucz Gemini API (opcjonalnie)</label>
+      <input type="password" id="cfg-api-key" class="input" placeholder="AIza..." />
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+      <h4 class="section-title">PWABuilder — manifest.json i sw.js</h4>
+      <p class="muted">Po opublikowaniu aplikacji pod adresem HTTPS wklej ten URL w PWABuilder, aby wygenerować paczkę Android / TWA / APK.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+        <button class="btn small" id="dl-manifest">Pobierz manifest.json</button>
+        <button class="btn secondary small" id="dl-sw">Pobierz sw.js</button>
+        <button class="btn secondary small" id="copy-manifest">Kopiuj manifest</button>
+      </div>
+      <div class="code-preview" id="pwa-manifest-preview"></div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+        <button class="btn secondary small" id="settings-close">Zamknij</button>
+        <button class="btn small" id="settings-save">Zapisz ustawienia</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'moj_grafik_hrm_v1';
+    const PL_HOLIDAYS = {
+      '2026-01-01': 'Nowy Rok',
+      '2026-01-06': 'Trzech Króli',
+      '2026-04-05': 'Wielkanoc',
+      '2026-04-06': 'Poniedziałek Wielkanocny',
+      '2026-05-01': 'Święto Pracy',
+      '2026-05-03': 'Święto Konstytucji 3 Maja',
+      '2026-06-04': 'Boże Ciało',
+      '2026-08-15': 'Wniebowzięcie NMP',
+      '2026-11-01': 'Wszystkich Świętych',
+      '2026-11-11': 'Narodowe Święto Niepodległości',
+      '2026-12-25': 'Boże Narodzenie (1. dzień)',
+      '2026-12-26': 'Boże Narodzenie (2. dzień)'
+    };
+
+    const SHIFT_META = {
+      Z1: { label: 'Z1', hours: 8, start: '06:00', end: '14:00', work: true },
+      Z2: { label: 'Z2', hours: 8, start: '14:00', end: '22:00', work: true },
+      Z3: { label: 'Z3', hours: 8, start: '22:00', end: '06:00', work: true },
+      U:  { label: 'U',  hours: 8, start: '00:00', end: '00:00', work: false },
+      L4: { label: 'L4', hours: 0, start: '00:00', end: '00:00', work: false },
+      W:  { label: 'W',  hours: 0, start: '00:00', end: '00:00', work: false },
+      SH: { label: 'SH', hours: 0, start: '00:00', end: '00:00', work: false }
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function generateMonthSchedule(year, monthIndex) {
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+      const map = {};
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${year}-${pad(monthIndex + 1)}-${pad(d)}`;
+        const dow = new Date(year, monthIndex, d).getDay(); // 0=Nd
+        if (PL_HOLIDAYS[key]) {
+          map[key] = { code: 'SH', start: '00:00', end: '00:00', ot: 0 };
+        } else if (dow === 0 || dow === 6) {
+          map[key] = { code: 'W', start: '00:00', end: '00:00', ot: 0 };
+        } else {
+          const cycle = ['Z1', 'Z1', 'Z2', 'Z3', 'Z1'];
+          const code = cycle[(d - 1) % cycle.length];
+          const meta = SHIFT_META[code];
+          map[key] = { code, start: meta.start, end: meta.end, ot: (d === 16 ? 2 : 0) };
+        }
+      }
+      return map;
+    }
+
+    function defaultState() {
+      const dec2026 = generateMonthSchedule(2026, 11);
+      return {
+        year: 2026,
+        month: 11, // Grudzień 2026
+        dark: true,
+        theme: 'blue',
+        rate: 36,
+        normHours: 168,
+        ptoTotal: 26,
+        pit2: true,
+        ppk: true,
+        u26: false,
+        apiKey: '',
+        schedules: { '2026-12': dec2026 },
+        notes: {
+          '2026-12': ['Sprawdzić dodatek nocny za zmiany Z3 w grudniu.']
+        }
+      };
+    }
+
+    let state = loadState();
+    let activeDayKey = null;
+    let scannedItems = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function monthKey(y = state.year, m = state.month) {
+      return `${y}-${pad(m + 1)}`;
+    }
+
+    function ensureMonthData() {
+      const key = monthKey();
+      if (!state.schedules[key]) {
+        state.schedules[key] = generateMonthSchedule(state.year, state.month);
+      }
+      if (!state.notes[key]) {
+        state.notes[key] = [];
+      }
+    }
+
+    function applyThemeAndMode() {
+      document.body.classList.toggle('dark', Boolean(state.dark));
+      document.body.setAttribute('data-theme', state.theme || 'blue');
+      const colorMap = { blue: '#1d4ed8', emerald: '#059669', amber: '#d97706', violet: '#7c3aed' };
+      const hex = colorMap[state.theme] || '#1d4ed8';
+      document.getElementById('meta-theme-color').setAttribute('content', hex);
+      document.querySelectorAll('#theme-pills .pill').forEach((p) => {
+        p.classList.toggle('active', p.dataset.theme === state.theme);
+      });
+    }
+
+    function computeMonthMetrics() {
+      ensureMonthData();
+      const key = monthKey();
+      const sched = state.schedules[key];
+      const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+
+      let workDays = 0;
+      let offDays = 0;
+      let wDays = 0;
+      let shDays = 0;
+      let uDays = 0;
+      let l4Days = 0;
+      let shiftHours = 0;
+      let otHours = 0;
+      let nightHours = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const k = `${key}-${pad(d)}`;
+        const entry = sched[k] || { code: 'W', ot: 0 };
+        const meta = SHIFT_META[entry.code] || SHIFT_META.W;
+        const ot = Number(entry.ot || 0);
+
+        if (meta.work) {
+          workDays++;
+          shiftHours += meta.hours;
+          if (entry.code === 'Z3') nightHours += 8;
+        } else {
+          offDays++;
+          if (entry.code === 'W') wDays++;
+          if (entry.code === 'SH') shDays++;
+          if (entry.code === 'U') uDays++;
+          if (entry.code === 'L4') l4Days++;
+        }
+        otHours += ot;
+      }
+
+      const totalHours = shiftHours + otHours;
+      const diffHours = totalHours - Number(state.normHours || 168);
+      return {
+        workDays, offDays, wDays, shDays, uDays, l4Days,
+        shiftHours, otHours, totalHours, diffHours, nightHours
+      };
+    }
+
+    function renderAll() {
+      ensureMonthData();
+      applyThemeAndMode();
+
+      const mLabel = new Date(state.year, state.month, 1).toLocaleDateString('pl-PL', {
+        month: 'long',
+        year: 'numeric'
+      });
+      document.getElementById('month-label').textContent = mLabel;
+      document.getElementById('pwa-status-sub').textContent = `Xprimer Mobile PWA • ${mLabel}`;
+
+      const metrics = computeMonthMetrics();
+      const diffSign = metrics.diffHours > 0 ? `+${metrics.diffHours}h` : `${metrics.diffHours}h`;
+
+      document.getElementById('kpi-grid').innerHTML = `
+        <div class="kpi">
+          <div class="k-label">Dni pracy</div>
+          <div class="k-val">${metrics.workDays}</div>
+          <div class="k-sub">Zmiany Z1 / Z2 / Z3</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Dni wolne</div>
+          <div class="k-val">${metrics.offDays}</div>
+          <div class="k-sub">W:${metrics.wDays} SH:${metrics.shDays} U:${metrics.uDays} L4:${metrics.l4Days}</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Godziny łącznie</div>
+          <div class="k-val">${metrics.totalHours}h</div>
+          <div class="k-sub">Nadgodziny ⚡: ${metrics.otHours}h</div>
+        </div>
+        <div class="kpi">
+          <div class="k-label">Odchylenie vs norma</div>
+          <div class="k-val">${diffSign}</div>
+          <div class="k-sub">Norma: ${state.normHours}h</div>
+        </div>
+      `;
+
+      renderCalendar();
+      renderBalance(metrics);
+      renderPayroll(metrics);
+      renderAdvisorAudit(metrics);
+      renderNightCalc();
+      renderManifestPreview();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('cal-grid');
+      const key = monthKey();
+      const sched = state.schedules[key];
+      const firstDay = new Date(state.year, state.month, 1).getDay();
+      const offset = (firstDay + 6) % 7; // poniedziałek = 0
+      const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < offset; i++) {
+        html += `<div class="day-cell empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const k = `${key}-${pad(d)}`;
+        const entry = sched[k] || { code: 'W', start: '00:00', end: '00:00', ot: 0 };
+        const isHoliday = Boolean(PL_HOLIDAYS[k]);
+        const otBadge = entry.ot > 0 ? `<span class="ot-dot">⚡${entry.ot}</span>` : '';
+        html += `
+          <div class="day-cell ${isHoliday ? 'holiday' : ''}" data-day="${k}" title="${isHoliday ? escapeHtml(PL_HOLIDAYS[k]) : k}">
+            <span class="day-num">${d}</span>
+            ${otBadge}
+            <span class="shift-badge s-${escapeHtml(entry.code)}">${escapeHtml(entry.code)}</span>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+      grid.querySelectorAll('.day-cell[data-day]').forEach((cell) => {
+        cell.addEventListener('click', () => openDayModal(cell.dataset.day));
+      });
+    }
+
+    function openDayModal(dayKey) {
+      activeDayKey = dayKey;
+      const entry = state.schedules[monthKey()][dayKey] || { code: 'W', start: '00:00', end: '00:00', ot: 0 };
+      document.getElementById('modal-day-title').textContent = `Dzień ${dayKey}`;
+      document.getElementById('day-code').value = entry.code;
+      document.getElementById('day-start').value = entry.start || '06:00';
+      document.getElementById('day-end').value = entry.end || '14:00';
+      document.getElementById('day-ot').value = entry.ot || 0;
+
+      const warnEl = document.getElementById('rest-warning');
+      const prevDate = new Date(dayKey + 'T12:00:00');
+      prevDate.setDate(prevDate.getDate() - 1);
+      const prevKey = `${prevDate.getFullYear()}-${pad(prevDate.getMonth() + 1)}-${pad(prevDate.getDate())}`;
+      const prevEntry = state.schedules[monthKey()][prevKey];
+
+      if (prevEntry && prevEntry.code === 'Z3' && entry.code === 'Z1') {
+        warnEl.style.display = 'block';
+        warnEl.textContent = 'Uwaga KP: przejście ze zmiany nocnej Z3 (koniec 06:00) na Z1 (start 06:00) oznacza brak 11h nieprzerwanego odpoczynku dobowego.';
+      } else {
+        warnEl.style.display = 'none';
+      }
+
+      document.getElementById('day-modal').classList.add('open');
+    }
+
+    document.getElementById('day-code').addEventListener('change', (e) => {
+      const meta = SHIFT_META[e.target.value];
+      if (meta) {
+        document.getElementById('day-start').value = meta.start;
+        document.getElementById('day-end').value = meta.end;
+      }
+    });
+
+    document.getElementById('modal-cancel').addEventListener('click', () => {
+      document.getElementById('day-modal').classList.remove('open');
+    });
+
+    document.getElementById('modal-save').addEventListener('click', () => {
+      if (!activeDayKey) return;
+      const code = document.getElementById('day-code').value;
+      const start = document.getElementById('day-start').value;
+      const end = document.getElementById('day-end').value;
+      const ot = Math.max(0, Number(document.getElementById('day-ot').value || 0));
+      state.schedules[monthKey()][activeDayKey] = { code, start, end, ot };
+      saveState();
+      document.getElementById('day-modal').classList.remove('open');
+      renderAll();
+      showToast(`Zapisano ${activeDayKey}: ${code}`);
+    });
+
+    function applyWeekTemplate(mode) {
+      const sched = state.schedules[monthKey()];
+      const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+      for (let d = 1; d <= Math.min(7, daysInMonth); d++) {
+        const k = `${monthKey()}-${pad(d)}`;
+        const dow = new Date(state.year, state.month, d).getDay();
+        if (PL_HOLIDAYS[k]) continue;
+        if (mode === 'clear') {
+          sched[k] = { code: 'W', start: '00:00', end: '00:00', ot: 0 };
+        } else if (mode === 'z1') {
+          sched[k] = (dow === 0 || dow === 6)
+            ? { code: 'W', start: '00:00', end: '00:00', ot: 0 }
+            : { code: 'Z1', start: '06:00', end: '14:00', ot: 0 };
+        } else if (mode === 'mix') {
+          const seq = ['Z1', 'Z1', 'Z2', 'Z3', 'W', 'W', 'Z2'];
+          const code = seq[(d - 1) % seq.length];
+          const meta = SHIFT_META[code];
+          sched[k] = { code, start: meta.start, end: meta.end, ot: 0 };
+        }
+      }
+      saveState();
+      renderAll();
+      showToast('Zastosowano szablon tygodniowy');
+    }
+
+    document.getElementById('tpl-z1').addEventListener('click', () => applyWeekTemplate('z1'));
+    document.getElementById('tpl-mix').addEventListener('click', () => applyWeekTemplate('mix'));
+    document.getElementById('tpl-clear').addEventListener('click', () => applyWeekTemplate('clear'));
+
+    document.getElementById('prev-month').addEventListener('click', () => {
+      state.month--;
+      if (state.month < 0) { state.month = 11; state.year--; }
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('next-month').addEventListener('click', () => {
+      state.month++;
+      if (state.month > 11) { state.month = 0; state.year++; }
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('btn-export').addEventListener('click', async () => {
+      const sched = state.schedules[monthKey()];
+      const lines = Object.keys(sched).sort().map((k) => {
+        const e = sched[k];
+        return `${k}: ${e.code}${e.ot > 0 ? ` (+${e.ot}h ⚡)` : ''}`;
+      });
+      const text = lines.join('
+');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Skopiowano grafik do schowka');
+      } catch {
+        showToast('Nie udało się skopiować automatycznie');
+      }
+    });
+
+    // BILANS
+    function renderBalance(metrics) {
+      const ptoLeft = Math.max(0, Number(state.ptoTotal || 26) - metrics.uDays);
+      document.getElementById('balance-stats').innerHTML = `
+        <div class="stat-box"><strong>${metrics.workDays} dni</strong><span>Dni pracy (Z1/Z2/Z3)</span></div>
+        <div class="stat-box"><strong>${metrics.wDays} / ${metrics.shDays}</strong><span>Wolne (W) / Święta (SH)</span></div>
+        <div class="stat-box"><strong>${metrics.uDays} dni (zostało ${ptoLeft})</strong><span>Urlop wypoczynkowy (U)</span></div>
+        <div class="stat-box"><strong>${metrics.l4Days} dni</strong><span>Zwolnienie lekarskie (L4)</span></div>
+        <div class="stat-box"><strong>${metrics.shiftHours}h + ${metrics.otHours}h</strong><span>Godziny nominalne + nadgodziny</span></div>
+        <div class="stat-box"><strong>${metrics.nightHours}h</strong><span>Godziny w porze nocnej (Z3)</span></div>
+      `;
+
+      const notes = state.notes[monthKey()] || [];
+      document.getElementById('month-notes-list').innerHTML = notes.length
+        ? notes.map((n, idx) => `<div class="alert-box" style="display:flex;justify-content:space-between;align-items:center;"><span>${escapeHtml(n)}</span><button class="btn secondary small" data-del-note="${idx}">✕</button></div>`).join('')
+        : `<p class="muted">Brak notatek dla wybranego miesiąca.</p>`;
+
+      document.querySelectorAll('[data-del-note]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.delNote);
+          state.notes[monthKey()].splice(i, 1);
+          saveState();
+          renderBalance(computeMonthMetrics());
+        });
+      });
+    }
+
+    document.getElementById('btn-add-note').addEventListener('click', () => {
+      const inp = document.getElementById('month-note-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      ensureMonthData();
+      state.notes[monthKey()].push(val);
+      inp.value = '';
+      saveState();
+      renderBalance(computeMonthMetrics());
+      showToast('Dodano notatkę');
+    });
+
+    // SKANER
+    document.getElementById('sample-roster').addEventListener('click', () => {
+      document.getElementById('scan-text').value = '01: Z1 | 02: Z2 | 03: Z3 | 04: W | 05: U (+1h)';
+    });
+
+    document.getElementById('sample-payslip').addEventListener('click', () => {
+      document.getElementById('scan-text').value = 'Pasek: Zasadnicze 5200 zł, Nocne 45 zł, Nadgodziny 120 zł';
+    });
+
+    document.getElementById('scan-file').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.type.startsWith('text/') || file.name.endsWith('.csv')) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById('scan-text').value = String(reader.result || '');
+        };
+        reader.readAsText(file);
+      } else {
+        document.getElementById('scan-text').value = `01: Z1 | 02: Z1 | 03: Z2 | 04: Z3 | 05: W (plik: ${file.name})`;
+        showToast('Załadowano podgląd skanu');
+      }
+    });
+
+    document.getElementById('btn-scan-run').addEventListener('click', () => {
+      const raw = document.getElementById('scan-text').value;
+      const matches = [...raw.matchAll(/([0-2]\d|3[01])[^
+|;]*?(Z1|Z2|Z3|U|L4|W|SH)(?:[^
+|;]*?\+(\d+(?:\.\d+)?)\s*h)?/gi)];
+      scannedItems = matches.map((m) => ({
+        day: Number(m[1]),
+        code: m[2].toUpperCase(),
+        ot: m[3] ? Number(m[3]) : 0
+      }));
+
+      const prevEl = document.getElementById('scan-preview');
+      const importBtn = document.getElementById('btn-scan-import');
+
+      if (!scannedItems.length) {
+        prevEl.innerHTML = `<p class="muted">Nie wykryto kodów zmian (Z1, Z2, Z3, U, L4, W, SH). Spróbuj formatu np. "01: Z1 | 02: Z2".</p>`;
+        importBtn.disabled = true;
+        return;
+      }
+
+      importBtn.disabled = false;
+      prevEl.innerHTML = `<div class="alert-box">Wykryto ${scannedItems.length} wpisów: ` +
+        scannedItems.map((x) => `dzień ${pad(x.day)} → <b>${escapeHtml(x.code)}</b>${x.ot ? ` (+${x.ot}h)` : ''}`).join(', ') +
+        `</div>`;
+    });
+
+    document.getElementById('btn-scan-import').addEventListener('click', () => {
+      if (!scannedItems.length) return;
+      const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+      const sched = state.schedules[monthKey()];
+      let applied = 0;
+
+      scannedItems.forEach((item) => {
+        if (item.day >= 1 && item.day <= daysInMonth) {
+          const meta = SHIFT_META[item.code] || SHIFT_META.W;
+          sched[`${monthKey()}-${pad(item.day)}`] = {
+            code: item.code,
+            start: meta.start,
+            end: meta.end,
+            ot: item.ot || 0
+          };
+          applied++;
+        }
+      });
+
+      saveState();
+      renderAll();
+      showToast(`Zaimportowano ${applied} dni do grafiku`);
+    });
+
+    // KSIĘGOWY (2026)
+    function calcPayroll(metrics) {
+      const rate = Number(state.rate || 36);
+      const basePay = metrics.shiftHours * rate;
+      const otPay = metrics.otHours * rate * 1.5;
+      const minWage2026 = 4806;
+      const nightRate = (minWage2026 / 168) * 0.20;
+      const nightPay = metrics.nightHours * nightRate;
+      const gross = basePay + otPay + nightPay;
+
+      const zusEmerytalne = gross * 0.0976;
+      const zusRentowe = gross * 0.015;
+      const zusChorobowe = gross * 0.0245;
+      const zusTotal = zusEmerytalne + zusRentowe + zusChorobowe;
+
+      const healthBase = Math.max(0, gross - zusTotal);
+      const healthTax = healthBase * 0.09;
+
+      const kup = state.pit2 ? 300 : 250;
+      const pit2Relief = state.pit2 ? 300 : 0;
+      const pitBase = Math.max(0, Math.round(healthBase - kup));
+      const pitRaw = Math.max(0, Math.round(pitBase * 0.12 - pit2Relief));
+      const pitTax = state.u26 ? 0 : pitRaw;
+
+      const ppk = state.ppk ? gross * 0.02 : 0;
+      const net = Math.max(0, gross - zusTotal - healthTax - pitTax - ppk);
+
+      return { gross, zusTotal, healthTax, pitTax, ppk, net, nightPay, otPay };
+    }
+
+    function renderPayroll(metrics) {
+      const p = calcPayroll(metrics);
+      document.getElementById('payroll-box').innerHTML = `
+        <div class="stat-box"><strong>${p.gross.toFixed(2)} zł</strong><span>Wynagrodzenie brutto</span></div>
+        <div class="stat-box"><strong>${p.net.toFixed(2)} zł</strong><span>Szacowane netto</span></div>
+        <div class="stat-box"><strong>${p.zusTotal.toFixed(2)} zł</strong><span>Składki ZUS (13,71%)</span></div>
+        <div class="stat-box"><strong>${p.healthTax.toFixed(2)} zł</strong><span>Zdrowotna (9%) + PIT ${p.pitTax.toFixed(2)} zł</span></div>
+        <div class="stat-box"><strong>${p.nightPay.toFixed(2)} zł</strong><span>Dodatek nocny (${metrics.nightHours}h)</span></div>
+        <div class="stat-box"><strong>${p.ppk.toFixed(2)} zł</strong><span>PPK (2%): ${state.ppk ? 'aktywne' : 'wyłączone'}</span></div>
+      `;
+    }
+
+    document.getElementById('btn-audit').addEventListener('click', () => {
+      const p = calcPayroll(computeMonthMetrics());
+      const givenNight = Number(document.getElementById('audit-night').value || 0);
+      const givenOt = Number(document.getElementById('audit-ot').value || 0);
+      const diffNight = p.nightPay - givenNight;
+      const diffOt = p.otPay - givenOt;
+
+      document.getElementById('audit-result').innerHTML = `
+        <div class="alert-box">
+          Różnica dodatku nocnego: <b>${diffNight.toFixed(2)} zł</b> (wyliczone: ${p.nightPay.toFixed(2)} zł).<br/>
+          Różnica nadgodzin (+50%): <b>${diffOt.toFixed(2)} zł</b> (wyliczone: ${p.otPay.toFixed(2)} zł).
+        </div>
+      `;
+    });
+
+    function appendChat(containerId, text, who) {
+      const box = document.getElementById(containerId);
+      const div = document.createElement('div');
+      div.className = `msg ${who}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function askAiOrLocal(promptText, systemHint) {
+      const key = (state.apiKey || '').trim();
+      if (key) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `${systemHint}
+
+Pytanie użytkownika: ${promptText}` }] }]
+            })
+          });
+          const data = await res.json();
+          const out = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (out) return out.trim();
+        } catch {}
+      }
+      return null;
+    }
+
+    document.getElementById('acc-send').addEventListener('click', async () => {
+      const inp = document.getElementById('acc-input');
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      appendChat('acc-chat', q, 'user');
+
+      const p = calcPayroll(computeMonthMetrics());
+      const aiReply = await askAiOrLocal(
+        q,
+        `Jesteś AI Księgowym w Polsce (2026). Szacowane brutto: ${p.gross.toFixed(2)} zł, netto: ${p.net.toFixed(2)} zł, ZUS: ${p.zusTotal.toFixed(2)} zł, PPK: ${p.ppk.toFixed(2)} zł. Odpowiadaj zwięźle po polsku.`
+      );
+      if (aiReply) {
+        appendChat('acc-chat', aiReply, 'bot');
+        return;
+      }
+
+      if (/ppk/i.test(q)) {
+        appendChat('acc-chat', `PPK przy Twoich ustawieniach (${state.ppk ? 'włączone, 2%' : 'wyłączone'}) potrąca ${p.ppk.toFixed(2)} zł z netto, ale pracodawca dopłaca min. 1,5% do Twojego rachunku PPK.`, 'bot');
+      } else if (/noc|nocn/i.test(q)) {
+        appendChat('acc-chat', `Szacowany dodatek za godziny nocne w tym miesiącu to ${p.nightPay.toFixed(2)} zł (20% stawki godzinowej z płacy minimalnej 4806 zł).`, 'bot');
+      } else {
+        appendChat('acc-chat', `Przy obecnych danych szacowane brutto wynosi ${p.gross.toFixed(2)} zł, składki ZUS ${p.zusTotal.toFixed(2)} zł, a orientacyjne netto ${p.net.toFixed(2)} zł.`, 'bot');
+      }
+    });
+
+    // DORADCA KP I BHP
+    function renderAdvisorAudit(metrics) {
+      const sched = state.schedules[monthKey()];
+      const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+      let violations = 0;
+      for (let d = 2; d <= daysInMonth; d++) {
+        const prev = sched[`${monthKey()}-${pad(d - 1)}`];
+        const curr = sched[`${monthKey()}-${pad(d)}`];
+        if (prev?.code === 'Z3' && curr?.code === 'Z1') violations++;
+      }
+
+      document.getElementById('kp-audit-box').innerHTML = violations > 0
+        ? `<div class="alert-box">Wykryto ${violations} potencjalne naruszenie 11-godzinnego odpoczynku dobowego (Z3 → Z1). Nadgodziny w miesiącu: ${metrics.otHours}h.</div>`
+        : `<div class="alert-box" style="background:rgba(22,163,74,0.14);border-color:rgba(22,163,74,0.4);">Brak wykrytych naruszeń 11h odpoczynku dobowego (Z3 → Z1). Nadgodziny: ${metrics.otHours}h.</div>`;
+    }
+
+    function renderNightCalc() {
+      const h = Math.max(0, Number(document.getElementById('night-calc-hours').value || 0));
+      const addPerHour = (4806 / 168) * 0.20;
+      document.getElementById('night-calc-out').textContent =
+        `Dodatek nocny: ${(h * addPerHour).toFixed(2)} zł (${addPerHour.toFixed(2)} zł/h przy 4806 zł / 168h).`;
+    }
+
+    document.getElementById('night-calc-hours').addEventListener('input', renderNightCalc);
+
+    document.getElementById('adv-send').addEventListener('click', async () => {
+      const inp = document.getElementById('adv-input');
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      appendChat('adv-chat', q, 'user');
+
+      const aiReply = await askAiOrLocal(
+        q,
+        'Jesteś doradcą polskiego Kodeksu Pracy i BHP. Odpowiadaj rzeczowo, krótko i z powołaniem na zasady KP/BHP.'
+      );
+      if (aiReply) {
+        appendChat('adv-chat', aiReply, 'bot');
+        return;
+      }
+
+      if (/11|odpocz/i.test(q)) {
+        appendChat('adv-chat', 'Zgodnie z art. 132 KP pracownikowi przysługuje w każdej dobie prawo do co najmniej 11 godzin nieprzerwanego odpoczynku.', 'bot');
+      } else if (/przerw/i.test(q)) {
+        appendChat('adv-chat', 'Art. 134 KP: przy czasie pracy co najmniej 6 godzin przysługuje przerwa co najmniej 15 minut wliczana do czasu pracy.', 'bot');
+      } else {
+        appendChat('adv-chat', 'W kwestiach BHP i KP sprawdź ciągłość odpoczynku 11h/35h, prawidłowe przeszkolenie stanowiskowe oraz limity pracy w porze nocnej.', 'bot');
+      }
+    });
+
+    // NAWIGACJA ZAKŁADEK
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-view').forEach((sec) => {
+          sec.style.display = sec.id === `tab-${target}` ? 'block' : 'none';
+        });
+      });
+    });
+
+    // USTAWIENIA I PWABUILDER
+    document.getElementById('btn-dark').addEventListener('click', () => {
+      state.dark = !state.dark;
+      saveState();
+      applyThemeAndMode();
+      showToast(state.dark ? 'Tryb ciemny' : 'Tryb jasny');
+    });
+
+    document.getElementById('btn-settings').addEventListener('click', () => {
+      document.getElementById('cfg-rate').value = state.rate;
+      document.getElementById('cfg-norm').value = state.normHours;
+      document.getElementById('cfg-pto').value = state.ptoTotal;
+      document.getElementById('cfg-pit2').checked = Boolean(state.pit2);
+      document.getElementById('cfg-ppk').checked = Boolean(state.ppk);
+      document.getElementById('cfg-u26').checked = Boolean(state.u26);
+      document.getElementById('cfg-api-key').value = state.apiKey || '';
+      renderManifestPreview();
+      document.getElementById('settings-modal').classList.add('open');
+    });
+
+    document.querySelectorAll('#theme-pills .pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        state.theme = pill.dataset.theme;
+        applyThemeAndMode();
+        renderManifestPreview();
+      });
+    });
+
+    document.getElementById('settings-close').addEventListener('click', () => {
+      document.getElementById('settings-modal').classList.remove('open');
+    });
+
+    document.getElementById('settings-save').addEventListener('click', () => {
+      state.rate = Math.max(1, Number(document.getElementById('cfg-rate').value || 36));
+      state.normHours = Math.max(1, Number(document.getElementById('cfg-norm').value || 168));
+      state.ptoTotal = Math.max(0, Number(document.getElementById('cfg-pto').value || 26));
+      state.pit2 = document.getElementById('cfg-pit2').checked;
+      state.ppk = document.getElementById('cfg-ppk').checked;
+      state.u26 = document.getElementById('cfg-u26').checked;
+      state.apiKey = document.getElementById('cfg-api-key').value.trim();
+      saveState();
+      document.getElementById('settings-modal').classList.remove('open');
+      renderAll();
+      showToast('Zapisano ustawienia');
+    });
+
+    function buildManifestObject() {
+      const colorMap = { blue: '#1d4ed8', emerald: '#059669', amber: '#d97706', violet: '#7c3aed' };
+      return {
+        name: 'Mój Grafik HRM — Xprimer',
+        short_name: 'Mój Grafik',
+        description: 'Osobisty grafik zmianowy, liczniki, skaner OCR/AI, AI Księgowy oraz Doradca KP i BHP.',
+        start_url: './index.html',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: state.dark ? '#0b1220' : '#f1f5f9',
+        theme_color: colorMap[state.theme] || '#1d4ed8',
+        lang: 'pl',
+        icons: [
+          { src: './icons/icon-192.svg', sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: './icons/icon-512.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+    }
+
+    function renderManifestPreview() {
+      document.getElementById('pwa-manifest-preview').textContent = JSON.stringify(buildManifestObject(), null, 2);
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    const SW_SOURCE = `const CACHE_NAME = 'moj-grafik-hrm-v1';
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./', './index.html', './manifest.json'])));
+  self.skipWaiting();
+});
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
+});
+`;
+
+    document.getElementById('dl-manifest').addEventListener('click', () => {
+      downloadFile('manifest.json', JSON.stringify(buildManifestObject(), null, 2), 'application/json');
+      showToast('Pobrano manifest.json');
+    });
+
+    document.getElementById('dl-sw').addEventListener('click', () => {
+      downloadFile('sw.js', SW_SOURCE, 'application/javascript');
+      showToast('Pobrano sw.js');
+    });
+
+    document.getElementById('copy-manifest').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(buildManifestObject(), null, 2));
+        showToast('Skopiowano manifest.json');
+      } catch {
+        showToast('Błąd kopiowania');
+      }
+    });
+
+    // Bezpieczna rejestracja Service Workera dla PWA / PWABuilder
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
